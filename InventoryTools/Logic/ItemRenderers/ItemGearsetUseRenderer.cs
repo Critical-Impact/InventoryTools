@@ -1,13 +1,18 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using AllaganLib.GameSheets.Caches;
 using AllaganLib.GameSheets.ItemSources;
 using AllaganLib.GameSheets.Sheets;
 using CriticalCommonLib.Models;
+using CriticalCommonLib.Services.Mediator;
+using DalaMock.Host.Mediator;
 using Dalamud.Interface.Utility.Raii;
 using Dalamud.Plugin;
 using Dalamud.Plugin.Services;
 using Dalamud.Bindings.ImGui;
+using InventoryTools.Compendium.Types;
+using InventoryTools.Mediator;
 
 namespace InventoryTools.Logic.ItemRenderers;
 
@@ -31,6 +36,12 @@ public class ItemGearsetUseRenderer : ItemInfoRenderer<ItemGearsetSource>
         return (asSource.Gearset.GetType(), (uint)asSource.GearsetIndex);
     };
 
+    public override Func<ItemSource, List<MessageBase>?>? OnClick => source =>
+    {
+        var asSource = AsSource(source);
+        return [new OpenCompendiumViewByTypeMessage(typeof(GearsetCompendiumType), (uint)asSource.GearsetIndex)];
+    };
+
     public override Action<ItemSource> DrawTooltip => source =>
     {
         var asSource = AsSource(source);
@@ -41,7 +52,7 @@ public class ItemGearsetUseRenderer : ItemInfoRenderer<ItemGearsetSource>
         }
     };
 
-    public override Func<ItemSource, string> GetName => source => "";
+    public override Func<ItemSource, string> GetName => source => AsSource(source).Gearset.Name;
     public override Func<ItemSource, int> GetIcon => gearset => Icons.ArmorIcon;
 
     public override Func<ItemSource, string> GetDescription => source =>
